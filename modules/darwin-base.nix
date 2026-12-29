@@ -41,7 +41,15 @@
     # ALL THE CONTAINERS (TODO: Trim this list)
     # pkgs.podman
     pkgs.qemu # needed for podman machine
-    pkgs.colima
+    # krunkit pulls in gfxstream, which fails to build; we use vmType vz
+    # (empty platforms makes nixpkgs' availability check skip it)
+    (pkgs.colima.override {
+      krunkit = pkgs.krunkit.overrideAttrs (o: {
+        meta = o.meta // {
+          platforms = [ ];
+        };
+      });
+    })
     (pkgs.lima.override { withAdditionalGuestAgents = true; })
     pkgs.docker-client
   ];

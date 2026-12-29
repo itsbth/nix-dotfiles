@@ -307,6 +307,15 @@
 
   programs.wezterm = {
     enable = true;
+    # bundled cairo (cairo-sys-rs 0.18.0) fails with newer clang; drop once fixed in nixpkgs
+    package = pkgs.wezterm.overrideAttrs (o: {
+      env = (o.env or { }) // {
+        NIX_CFLAGS_COMPILE = toString [
+          (o.env.NIX_CFLAGS_COMPILE or "")
+          "-Wno-error=incompatible-pointer-types"
+        ];
+      };
+    });
     extraConfig =
       let
         config = pkgs.stdenv.mkDerivation {
